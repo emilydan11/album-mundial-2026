@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Álbum FIFA World Cup 2026 – Control de Figuritas</title>
+<style>
+:root {
+  --green:#27ae60; --green-l:#d5f5e3; --red:#e74c3c; --red-l:#fdecea;
+  --navy:#1a1a2e; --blue:#2d4a7a; --gold:#f39c12;
+  --bg:#f0f2f8; --card:#fff; --border:#dde1ec; --text:#1a1a2e; --muted:#6b7280;
+  --r:8px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:14px;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* TOP BAR */
+.topbar{background:var(--navy);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.35);}
+.t-title{font-size:1.1rem;font-weight:800;letter-spacing:.4px;}
+.t-sub{font-size:.7rem;color:#9ba8c2;margin-top:1px;}
+.t-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.pill{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:4px 12px;font-size:.75rem;font-weight:700;color:#fff;white-space:nowrap;}
+.pill em{color:#6ee7a0;font-style:normal;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border:none;border-radius:6px;font-size:.78rem;font-weight:700;cursor:pointer;transition:opacity .15s,transform .1s;white-space:nowrap;font-family:inherit;}
+.btn:active{transform:scale(.96);}
+.btn-green{background:var(--green);color:#fff;}
+.btn-ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.22);}
+.btn-gold{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);}
+.btn-gold.on{background:var(--gold);color:var(--navy);border-color:var(--gold);}
+
+/* MAIN */
+.main{max-width:1060px;margin:0 auto;padding:14px 10px 40px;}
+
+/* SEARCH */
+.search-wrap{margin-bottom:12px;position:relative;}
+.search-wrap input{width:100%;padding:9px 14px 9px 38px;border:1.5px solid var(--border);border-radius:var(--r);font-size:.88rem;background:var(--card);color:var(--text);outline:none;transition:border-color .2s;font-family:inherit;}
+.search-wrap input:focus{border-color:var(--blue);}
+.s-ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;}
+
+/* GLOBAL PROGRESS */
+.gp{background:var(--card);border-radius:var(--r);padding:11px 14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.07);}
+.gp-lbl{display:flex;justify-content:space-between;font-size:.76rem;font-weight:700;margin-bottom:5px;}
+.gp-bg{background:#e5e7eb;border-radius:10px;height:9px;overflow:hidden;}
+.gp-fill{background:linear-gradient(90deg,var(--green),#52be80);height:100%;border-radius:10px;transition:width .4s ease;}
+
+/* GROUP SECTION */
+.gsec{margin-bottom:8px;border-radius:var(--r);overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.07);}
+.ghdr{background:var(--blue);color:#fff;padding:7px 12px;font-weight:800;font-size:.83rem;letter-spacing:.3px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;}
+.g-stat{font-size:.7rem;font-weight:600;opacity:.8;}
+.gbody{background:var(--card);}
+
+/* TEAM ROW */
+.trow{display:flex;align-items:center;padding:5px 10px;border-bottom:1px solid var(--border);gap:6px;}
+.trow:last-child{border-bottom:none;}
+.tname{min-width:128px;max-width:128px;font-weight:700;font-size:.76rem;flex-shrink:0;}
+.tcnt{min-width:36px;font-size:.68rem;font-weight:700;color:var(--muted);flex-shrink:0;text-align:center;}
+.tcnt.done{color:var(--green);}
+.chips{display:flex;flex-wrap:wrap;gap:3px;flex:1;}
+
+/* CHIPS */
+.chip{width:27px;height:27px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:.63rem;font-weight:700;cursor:pointer;border:1.5px solid transparent;transition:background .1s,transform .1s;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;flex-shrink:0;}
+.chip:active{transform:scale(.85);}
+.chip.owned{background:var(--green);color:#fff;border-color:#1e8449;}
+.chip.owned::after{content:'✓';}
+.chip.miss{background:var(--red-l);color:var(--red);border-color:#f5b7b1;}
+/* special */
+.chip.sp-owned{background:#2471a3;color:#fff;border-color:#1a5276;}
+.chip.sp-owned::after{content:'✓';}
+.chip.sp-miss{background:#d6eaf8;color:#2471a3;border-color:#aed6f1;}
+/* fwc/cc */
+.trow.fwc .chip.owned{background:var(--gold);border-color:#d4ac0d;color:#fff;}
+.trow.fwc .chip.owned::after{content:'✓';}
+.trow.fwc .chip.miss{background:#fef9e7;color:#9a7d0a;border-color:#f9e79f;}
+
+/* TOAST */
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--navy);color:#fff;padding:8px 18px;border-radius:18px;font-size:.8rem;font-weight:600;opacity:0;transition:opacity .22s,transform .22s;pointer-events:none;z-index:9999;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* PRINT */
+@media print{
+  .topbar,.search-wrap,.gp{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .t-right,.search-wrap,.gp{display:none!important;}
+  .main{padding:0;max-width:100%;}
+  body{background:#fff;font-size:8.5px;}
+  .ghdr{background:var(--blue)!important;}
+  .chip{width:21px!important;height:21px!important;font-size:.57rem!important;}
+  .tname{min-width:96px!important;max-width:96px!important;font-size:.68rem!important;}
+  .chips{gap:2px!important;}
+  .trow{padding:2px 7px!important;gap:4px!important;}
+  .toast{display:none!important;}
+  @page{size:A4 portrait;margin:7mm;}
+}
+
+/* MOBILE */
+@media(max-width:600px){
+  .tname{min-width:88px;max-width:88px;font-size:.7rem;}
+  .chip{width:24px;height:24px;font-size:.6rem;}
+  .t-title{font-size:.95rem;}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="t-title">⚽ FIFA World Cup 2026™</div>
+    <div class="t-sub">Toca cualquier figurita para marcarla · Se guarda automáticamente</div>
+  </div>
+  <div class="t-right">
+    <div class="pill" id="pill"><em>…</em></div>
+    <button class="btn btn-gold" id="btnMiss" onclick="toggleMissing()">👁 Solo me faltan</button>
+    <button class="btn btn-green" onclick="window.print()">🖨️ Imprimir</button>
+    <button class="btn btn-ghost" onclick="resetAll()">↺ Reiniciar</button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="search-wrap">
+    <span class="s-ico">🔍</span>
+    <input type="text" id="searchInput" placeholder="Buscar país… (ej: Colombia, Brasil, Argentina)" oninput="filterSearch()">
+  </div>
+  <div class="gp">
+    <div class="gp-lbl"><span>Progreso del álbum</span><span id="gpTxt">0 / 994</span></div>
+    <div class="gp-bg"><div class="gp-fill" id="gpBar" style="width:0%"></div></div>
+  </div>
+  <div id="content"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── INITIAL STATE ────────────────────────────────────────────
+const INIT = {
+  PANINI:new Set([0]),
+  FWC:new Set([1,2,4,5,6,8,10,11,13,14,15,16,17,18,19]),
+  MEX:new Set([1,2,3,5,7,8,9,15,16,19,20]),
+  RSA:new Set([4,5,6,8,9,10,12,13,14,15,17,19]),
+  KOR:new Set([1,3,9,11,13,14,16,17,18,19,20]),
+  CZE:new Set([2,3,6,7,8,9,10,11,13,17,19]),
+  CAN:new Set([8,12,13,15,17,19]),
+  BIH:new Set([5,8,11,12,13,14,15,16,17,18,19,20]),
+  QAT:new Set([1,3,4,7,8,9,11,14,19]),
+  SUI:new Set([1,4,5,8,9,11,12,14,16,17,18,20]),
+  BRA:new Set([1,2,3,4,6,7,10,11,15,19]),
+  MAR:new Set([1,2,4,5,6,8,9,10]),
+  HAI:new Set([1,3,4,5,7,8,9,11,12,13,14,16,17,18,20]),
+  SCO:new Set([1,2,3,5,6,7,8,16,17,18]),
+  USA:new Set([1,3,4,5,7,9,11,14,16,17,18,20]),
+  PAR:new Set([1,2,12,14,15,16,17,18,19,20]),
+  AUS:new Set([2,3,4,5,6,7,8,9,10,11,12,14,15,16,17,18,19,20]),
+  TUR:new Set([4,5,6,7,8,9,11,12,13,14,15,16,18]),
+  GER:new Set([2,6,8,9,10,11,15,18,19,20]),
+  CUW:new Set([1,2,3,6,8,9,10,11,13,15,17,18,20]),
+  CIV:new Set([2,4,6,8,9,10,12,15,17,18,20]),
+  ECU:new Set([2,3,5,6,7,8,11,12,13,14,16,17,20]),
+  NED:new Set([1,4,5,7,8,9,11,12,14,20]),
+  JPN:new Set([1,2,3,4,16,19,20]),
+  SWE:new Set([3,4,6,7,16,19,20]),
+  TUN:new Set([1,5,6,9,12,15,17,18,19,20]),
+  BEL:new Set([2,3,4,5,6,7,8,10,12,13,14,15,17,18,19]),
+  EGY:new Set([2,3,5,7,8,9,11,13,16]),
+  IRN:new Set([2,3,4,5,6,7,10,11,13,15,16,17,18,20]),
+  NZL:new Set([1,3,7,10,11,13,15,16,19,20]),
+  ESP:new Set([1,6,10,12,14,15,16,17,18,19,20]),
+  CPV:new Set([1,3,4,5,7,8,9,11,12,13,14,17,18]),
+  KSA:new Set([1,3,4,5,9,10,11,12,15,16,17,19,20]),
+  URU:new Set([1,2,4,6,7,9,10,14,15,16,18,19,20]),
+  FRA:new Set([2,3,6,7,9,10,11,13,14,15,16,17,18]),
+  SEN:new Set([1,2,3,4,5,6,7,9,10,11,12,14,15,16,17,18,19,20]),
+  IRQ:new Set([1,2,4,18,19,20]),
+  NOR:new Set([1,2,5,6,7,9,10,11,14,15,16,18]),
+  ARG:new Set([2,3,4,6,7,8,9,10,11,12,15,16,17,19,20]),
+  ALG:new Set([2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]),
+  AUT:new Set([2,3,4,5,6,7,8,9,10,11,12,14,15,17,18,19,20]),
+  JOR:new Set([1,4,5,6,7,8,9,10,11,12,14,15,16,17,18,19,20]),
+  POR:new Set([2,3,4,5,6,7,11,13,15,18,19]),
+  COD:new Set([1,2,3,4,5,10,12,14,15,17,18,19]),
+  UZB:new Set([1,2,3,4,5,6,7,9,10,11,13,14,15,16,19,20]),
+  COL:new Set([1,2,3,5,6,7,9,10,11,14,15,16,18,19,20]),
+  ENG:new Set([2,3,4,6,7,8,10,11,13,16,17,18]),
+  CRO:new Set([1,4,5,8,9,12,13,14,17,18]),
+  GHA:new Set([1,3,4,7,8,11,12,14,16,17,19,20]),
+  PAN:new Set([1,2,3,4,6,7,8,10,11,12,13,15,16,17,19,20]),
+  CC: new Set([11])
+};
+
+const GROUPS = [
+  {label:'⭐ Especiales', special:true, teams:[
+    {name:'Panini / Portada', code:'PANINI', max:1},
+    {name:'FIFA World Cup (FWC)', code:'FWC', max:19},
+    {name:'Coca-Cola CC', code:'CC', max:14},
+  ]},
+  {label:'Grupo A', teams:[{name:'México',code:'MEX',max:20},{name:'Sudáfrica',code:'RSA',max:20},{name:'Corea del Sur',code:'KOR',max:20},{name:'Rep. Checa',code:'CZE',max:20}]},
+  {label:'Grupo B', teams:[{name:'Canadá',code:'CAN',max:20},{name:'Bosnia y Herzegovina',code:'BIH',max:20},{name:'Catar',code:'QAT',max:20},{name:'Suiza',code:'SUI',max:20}]},
+  {label:'Grupo C', teams:[{name:'Brasil',code:'BRA',max:20},{name:'Marruecos',code:'MAR',max:20},{name:'Haití',code:'HAI',max:20},{name:'Escocia',code:'SCO',max:20}]},
+  {label:'Grupo D', teams:[{name:'Estados Unidos',code:'USA',max:20},{name:'Paraguay',code:'PAR',max:20},{name:'Australia',code:'AUS',max:20},{name:'Turquía',code:'TUR',max:20}]},
+  {label:'Grupo E', teams:[{name:'Alemania',code:'GER',max:20},{name:'Curazao',code:'CUW',max:20},{name:'Costa de Marfil',code:'CIV',max:20},{name:'Ecuador',code:'ECU',max:20}]},
+  {label:'Grupo F', teams:[{name:'Países Bajos',code:'NED',max:20},{name:'Japón',code:'JPN',max:20},{name:'Suecia',code:'SWE',max:20},{name:'Túnez',code:'TUN',max:20}]},
+  {label:'Grupo G', teams:[{name:'Bélgica',code:'BEL',max:20},{name:'Egipto',code:'EGY',max:20},{name:'Irán',code:'IRN',max:20},{name:'Nueva Zelanda',code:'NZL',max:20}]},
+  {label:'Grupo H', teams:[{name:'España',code:'ESP',max:20},{name:'Cabo Verde',code:'CPV',max:20},{name:'Arabia Saudita',code:'KSA',max:20},{name:'Uruguay',code:'URU',max:20}]},
+  {label:'Grupo I', teams:[{name:'Francia',code:'FRA',max:20},{name:'Senegal',code:'SEN',max:20},{name:'Irak',code:'IRQ',max:20},{name:'Noruega',code:'NOR',max:20}]},
+  {label:'Grupo J', teams:[{name:'Argentina',code:'ARG',max:20},{name:'Argelia',code:'ALG',max:20},{name:'Austria',code:'AUT',max:20},{name:'Jordania',code:'JOR',max:20}]},
+  {label:'Grupo K', teams:[{name:'Portugal',code:'POR',max:20},{name:'Rep. Dem. del Congo',code:'COD',max:20},{name:'Uzbekistán',code:'UZB',max:20},{name:'Colombia',code:'COL',max:20}]},
+  {label:'Grupo L', teams:[{name:'Inglaterra',code:'ENG',max:20},{name:'Croacia',code:'CRO',max:20},{name:'Ghana',code:'GHA',max:20},{name:'Panamá',code:'PAN',max:20}]},
+];
+
+const TOTAL = 994;
+const KEY = 'wc2026v2';
+let S = {};
+let missingOnly = false;
+
+// ── STORAGE ──────────────────────────────────────────────────
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      S = {};
+      for (const [k,v] of Object.entries(p)) S[k] = new Set(v);
+    } else { fromInit(); }
+  } catch { fromInit(); }
+}
+function fromInit(notify) {
+  S = {};
+  for (const [k,v] of Object.entries(INIT)) S[k] = new Set([...v]);
+  save();
+  if (notify) { render(); toast('Estado reiniciado ✓'); }
+}
+function save() {
+  const o = {};
+  for (const [k,v] of Object.entries(S)) o[k] = [...v];
+  localStorage.setItem(KEY, JSON.stringify(o));
+}
+function resetAll() {
+  if (!confirm('¿Reiniciar al estado inicial?\nSe perderán los cambios hechos en esta sesión.')) return;
+  fromInit(true);
+}
+
+// ── TOGGLE ───────────────────────────────────────────────────
+function toggle(code, num) {
+  if (!S[code]) S[code] = new Set();
+  const had = S[code].has(num);
+  had ? S[code].delete(num) : S[code].add(num);
+  save();
+  refreshChip(code, num);
+  refreshCounters(code);
+  refreshProgress();
+  toast(had ? `${code}${num||''} pendiente ✗` : `${code}${num||''} obtenida ✓`);
+}
+
+function refreshChip(code, num) {
+  const chip = document.querySelector(`.chip[data-code="${code}"][data-num="${num}"]`);
+  if (!chip) return;
+  const owned = S[code] && S[code].has(num);
+  const isFwc = chip.closest('.trow.fwc');
+  const isSp  = chip.classList.contains('sp');
+  chip.className = 'chip' + (isSp?' sp':'') + (isFwc?' fwc-chip':'');
+  if (isSp) {
+    chip.classList.add(owned ? 'sp-owned' : 'sp-miss');
+  } else {
+    chip.classList.add(owned ? 'owned' : 'miss');
+  }
+  chip.textContent = owned ? '' : (num === 0 ? '00' : num);
+  if (missingOnly) chip.style.display = owned ? 'none' : '';
+}
+
+function refreshCounters(code) {
+  document.querySelectorAll(`.tcnt[data-code="${code}"]`).forEach(el => {
+    const max = +el.dataset.max;
+    const cnt = S[code] ? S[code].size : 0;
+    el.textContent = cnt+'/'+max;
+    el.className = 'tcnt' + (cnt >= max ? ' done' : '');
+  });
+  // refresh group stats
+  document.querySelectorAll('.gsec').forEach(sec => {
+    let o=0, t=0;
+    sec.querySelectorAll('.chip').forEach(c => {
+      const cd=c.dataset.code, n=+c.dataset.num;
+      if (cd) { t++; if (S[cd]&&S[cd].has(n)) o++; }
+    });
+    const st = sec.querySelector('.g-stat');
+    if (st) st.textContent = o+'/'+t;
+  });
+}
+
+function refreshProgress() {
+  let total = 0;
+  for (const v of Object.values(S)) total += v.size;
+  const pct = (total/TOTAL*100).toFixed(1);
+  document.getElementById('pill').innerHTML = `<em>${total}</em> / ${TOTAL}`;
+  document.getElementById('gpTxt').textContent = `${total} / ${TOTAL} figuritas (${pct}%)`;
+  document.getElementById('gpBar').style.width = pct+'%';
+}
+
+// ── FILTER ───────────────────────────────────────────────────
+function toggleMissing() {
+  missingOnly = !missingOnly;
+  const btn = document.getElementById('btnMiss');
+  btn.classList.toggle('on', missingOnly);
+  btn.textContent = missingOnly ? '👁 Ver todas' : '👁 Solo me faltan';
+  document.querySelectorAll('.chip').forEach(chip => {
+    const owned = S[chip.dataset.code]&&S[chip.dataset.code].has(+chip.dataset.num);
+    chip.style.display = missingOnly && owned ? 'none' : '';
+  });
+}
+
+function filterSearch() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  document.querySelectorAll('.gsec').forEach(sec => {
+    if (!q) { sec.style.display=''; sec.querySelectorAll('.trow').forEach(r=>r.style.display=''); return; }
+    const gl = sec.querySelector('.ghdr').textContent.toLowerCase();
+    let any = gl.includes(q);
+    sec.querySelectorAll('.trow').forEach(r => {
+      const nm = r.querySelector('.tname');
+      const show = !nm || nm.textContent.toLowerCase().includes(q) || gl.includes(q);
+      r.style.display = show ? '' : 'none';
+      if (show) any = true;
+    });
+    sec.style.display = any ? '' : 'none';
+  });
+}
+
+// ── RENDER ───────────────────────────────────────────────────
+function render() {
+  const con = document.getElementById('content');
+  con.innerHTML = '';
+  for (const grp of GROUPS) {
+    let gO=0, gT=0;
+    for (const t of grp.teams) { gT+=t.max; gO+=S[t.code]?S[t.code].size:0; }
+
+    const sec = document.createElement('div');
+    sec.className = 'gsec';
+
+    const hdr = document.createElement('div');
+    hdr.className = 'ghdr';
+    hdr.innerHTML = `<span>${grp.label}</span><span class="g-stat">${gO}/${gT}</span>`;
+    const body = document.createElement('div');
+    body.className = 'gbody';
+    hdr.onclick = () => body.style.display = body.style.display==='none' ? '' : 'none';
+
+    for (const t of grp.teams) {
+      const isSpecial = grp.special;
+      const cnt = S[t.code] ? S[t.code].size : 0;
+      const row = document.createElement('div');
+      row.className = 'trow' + (isSpecial ? ' fwc' : '');
+
+      const nums = t.code==='PANINI' ? [0] : Array.from({length:t.max},(_,i)=>i+1);
+      let chips = '';
+      for (const n of nums) {
+        const owned = S[t.code]&&S[t.code].has(n);
+        const spClass = isSpecial ? ' sp' : '';
+        const stateClass = isSpecial
+          ? (owned ? 'sp-owned' : 'sp-miss')
+          : (owned ? 'owned' : 'miss');
+        const lbl = n===0?'00':n;
+        chips += `<div class="chip${spClass} ${stateClass}" data-code="${t.code}" data-num="${n}" onclick="toggle('${t.code}',${n})">${owned?'':lbl}</div>`;
+      }
+
+      row.innerHTML =
+        `<div class="tname">${t.name}</div>`+
+        `<div class="tcnt${cnt>=t.max?' done':''}" data-code="${t.code}" data-max="${t.max}">${cnt}/${t.max}</div>`+
+        `<div class="chips">${chips}</div>`;
+      body.appendChild(row);
+    }
+
+    sec.appendChild(hdr);
+    sec.appendChild(body);
+    con.appendChild(sec);
+  }
+  refreshProgress();
+}
+
+// ── TOAST ────────────────────────────────────────────────────
+let tt;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(tt);
+  tt = setTimeout(()=>el.classList.remove('show'), 1500);
+}
+
+// ── INIT ─────────────────────────────────────────────────────
+load(); render();
+</script>
+</body>
+</html>
